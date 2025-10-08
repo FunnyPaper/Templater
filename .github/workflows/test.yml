@@ -1,0 +1,57 @@
+name: Build and run Tests
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    strategy:
+      matrix:
+        python-version: [3.11, 3.12]
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    name: Build os-${{ matrix.os }} python-version-${{ matrix.python-version }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python version ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Install Poetry
+        run: pip install poetry
+
+      - name: Configure Poetry
+        run: |
+          poetry config virtualenvs.in-project true
+          poetry config virtualenvs.create true
+
+      - name: Install dependencies
+        run: poetry install --no-interaction --no-root
+
+      - name: Build and install packages
+        run: poetry install --no-interaction
+
+      - name: Install CLI as python module
+        run: |
+          pip install .
+          which templater
+
+      - name: Run tests
+        run: poetry run pytest -v --maxfail=1 --disable-warnings
+
+      - name: Run CLI through poetry
+        run: |
+          poetry run templater -n ${{ secrets.GREET_NAME }}
+          poetry run templater --help
+
+      - name: Run CLI through package name
+        run: |
+          templater -n ${{ secrets.GREET_NAME }}
+          templater --help

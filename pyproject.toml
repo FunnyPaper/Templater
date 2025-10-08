@@ -1,0 +1,31 @@
+[project]
+name = "templater"
+version = "0.0.1"
+description = ""
+authors = [
+    {name = "CJ",email = "78097248+FunnyPaper@users.noreply.github.com"}
+]
+license = {text = "MIT"}
+readme = "README.md"
+requires-python = ">=3.11,<4.0"
+dependencies = [
+    "pytest (>=8.4.2,<9.0.0)",
+    "click (>=8.3.0,<9.0.0)",
+    "jinja2 (>=3.1.6,<4.0.0)",
+    "playwright (>=1.55.0,<2.0.0)",
+    "poetry-core (>=2.0.0,<3.0.0)"
+]
+
+[tool.poetry]
+packages = [{include = "templater", from = "src"}]
+
+[tool.poetry.scripts]
+templater = "templater.cli:main"
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
+
+[build-system]
+requires = ["poetry-core>=2.0.0,<3.0.0"]
+build-backend = "poetry.core.masonry.api"
